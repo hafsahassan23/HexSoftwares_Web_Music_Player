@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hex Softwares Music Player</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="player-container">
+        <h1>🎵 Hex Softwares Music Player</h1>
+
+        <div class="now-playing">
+            <p id="song-info">
+                <span id="song-title">Loading...</span>
+                <span id="song-artist"></span>
+            </p>
+
+            <audio id="audio"></audio>
+
+            <div class="controls">
+                <button id="prev">⏮️</button>
+                <button id="play">▶️</button>
+                <button id="next">⏭️</button>
+            </div>
+
+            <input type="range" id="progress" value="0">
+
+            <div class="volume-control">
+                <label>🔊</label>
+                <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+            </div>
+        </div>
+
+        <div class="playlist">
+            <h3>Playlist</h3>
+            <ul id="playlist"></ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

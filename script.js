@@ -1,73 +1,93 @@
-const audio = document.getElementById("audio");
-const playBtn = document.getElementById("play");
-const nextBtn = document.getElementById("next");
-const prevBtn = document.getElementById("prev");
-const progress = document.getElementById("progress");
-const volume = document.getElementById("volume");
-const title = document.getElementById("song-title");
-const artist = document.getElementById("song-artist");
-const playlist = document.getElementById("playlist");
+let projects = JSON.parse(localStorage.getItem("projects")) || [];
 
-const songs = [
-    { title: "Surah Ikhlas", artist: "- Quran", src: "audio/ikhlas.mp3" },
-    { title: "Surah Naas", artist: "- Quran", src: "audio/nas.mp3" }
-];
-
-let index = 0;
-
-function loadSong(i) {
-    audio.src = songs[i].src;
-    title.textContent = songs[i].title;
-    artist.textContent = songs[i].artist;
+function save(){
+localStorage.setItem("projects", JSON.stringify(projects));
 }
 
-function playSong() {
-    audio.play();
-    playBtn.textContent = "⏸️";
+function render(){
+const list = document.getElementById("projectList");
+list.innerHTML="";
+
+projects.forEach((p,i)=>{
+let percent = (p.raised/p.goal)*100;
+
+list.innerHTML += `
+<div class="card">
+<img src="${p.image || 'https://source.unsplash.com/400x300/?startup'}">
+<div class="card-content">
+<h3>${p.title}</h3>
+<p>${p.description}</p>
+<p><strong>${p.category}</strong></p>
+<p>$${p.raised} raised of $${p.goal}</p>
+<div class="progress">
+<div class="progress-bar" style="width:${percent}%"></div>
+</div>
+<input type="number" id="donate-${i}" placeholder="Enter amount">
+<button onclick="donate(${i})">Donate</button>
+</div>
+</div>
+`;
+});
 }
 
-function pauseSong() {
-    audio.pause();
-    playBtn.textContent = "▶️";
-}
+function addProject(){
+const title=document.getElementById("title").value;
+const description=document.getElementById("description").value;
+const goal=document.getElementById("goal").value;
+const category=document.getElementById("category").value;
+const image=document.getElementById("image").value;
 
-playBtn.onclick = () => audio.paused ? playSong() : pauseSong();
-
-nextBtn.onclick = () => {
-    index = (index + 1) % songs.length;
-    loadSong(index);
-    playSong();
-};
-
-prevBtn.onclick = () => {
-    index = (index - 1 + songs.length) % songs.length;
-    loadSong(index);
-    playSong();
-};
-
-audio.ontimeupdate = () => {
-    progress.value = (audio.currentTime / audio.duration) * 100 || 0;
-};
-
-progress.oninput = () => {
-    audio.currentTime = (progress.value / 100) * audio.duration;
-};
-
-volume.oninput = () => {
-    audio.volume = volume.value;
-};
-
-// Playlist UI
-songs.forEach((song, i) => {
-    const li = document.createElement("li");
-    li.textContent = song.title;
-    li.onclick = () => {
-        index = i;
-        loadSong(index);
-        playSong();
-    };
-    playlist.appendChild(li);
+projects.push({
+title,
+description,
+goal:parseInt(goal),
+raised:0,
+category,
+image
 });
 
-// INIT
-loadSong(index);
+save();
+render();
+closeModal();
+}
+
+function donate(i){
+let amount = document.getElementById(`donate-${i}`).value;
+if(amount>0){
+projects[i].raised += parseInt(amount);
+save();
+render();
+}
+}
+
+function openModal(){
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+document.getElementById("search").addEventListener("input",function(){
+let value=this.value.toLowerCase();
+let filtered=projects.filter(p=>p.title.toLowerCase().includes(value));
+document.getElementById("projectList").innerHTML="";
+filtered.forEach((p,i)=>{
+let percent=(p.raised/p.goal)*100;
+document.getElementById("projectList").innerHTML+=`
+<div class="card">
+<img src="${p.image || 'https://source.unsplash.com/400x300/?startup'}">
+<div class="card-content">
+<h3>${p.title}</h3>
+<p>${p.description}</p>
+<p>$${p.raised} raised of $${p.goal}</p>
+<div class="progress">
+<div class="progress-bar" style="width:${percent}%"></div>
+</div>
+</div>
+</div>
+`;
+});
+});
+
+render();
